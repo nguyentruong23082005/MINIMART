@@ -1,13 +1,72 @@
-# Agent folders
+# Agent & Planning workspace files
 .agent/
 .planning/
 
-# IDE configurations
+# IDE & Editor configurations
 .vscode/
 .idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
 
-# Git backups of subdirectories
-**/.git_backup/
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
 
-# Logs
+# Python Virtual Environments & Cache
+venv/
+env/
+ENV/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+*.mo
+*.pot
+
+# JavaScript & Frontend Dependencies / Builds
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+
+# Environment variables & Sensitive Credentials (NEVER COMMIT SECRETS)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+firebase-key.json
+*.service-account.json
+credentials/
+
+# Database files
+*.sqlite3
+*.db
+
+# Logs & Temporary Files
 *.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Binary document reports (Excluded from Git repo)
+*.docx
+*.xlsx
+*.pptx
+
+# Git backups
+**/.git_backup/

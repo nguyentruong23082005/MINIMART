@@ -6,12 +6,15 @@ from pathlib import Path
 from datetime import timedelta
 import os
 from urllib.parse import urlparse
+from dotenv import load_dotenv
 from corsheaders.defaults import default_headers
 
 
 # ─── BASE ────────────────────────────────────────────────────────────────────
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / '.env')
+load_dotenv(BASE_DIR / '.env.local', override=False)
 
 # Đọc từ environment variable — KHÔNG hardcode key thật vào đây
 # Đọc từ environment variable — Bắt buộc phải có để chạy (Security)
@@ -307,11 +310,25 @@ LOGGING = {
             'level': 'WARNING',
             'class': 'logging.StreamHandler',
         },
+        'shipping_console': {
+            'level': 'INFO',
+            'class': 'logging.StreamHandler',
+        },
     },
     'loggers': {
         'django_redis': {
             'handlers': ['console'],
             'level': 'WARNING',
+            'propagate': False,
+        },
+        'store.services.shipping': {
+            'handlers': ['shipping_console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+        'store.views.payment_views': {
+            'handlers': ['shipping_console'],
+            'level': 'INFO',
             'propagate': False,
         },
     },

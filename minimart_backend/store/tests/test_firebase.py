@@ -84,11 +84,11 @@ class FirebaseIntegrationTests(TestCase):
         # send_each returns BatchResponse với response lỗi UnregisteredError
         mock_resp = MagicMock()
         mock_resp.success = False
-        mock_resp.exception = messaging.UnregisteredError("Token is expired")
+        mock_resp.exception = UnregisteredError("Token is expired")
         mock_batch = MagicMock()
         mock_batch.responses = [mock_resp]
         mock_messaging.send_each.return_value = mock_batch
-        mock_messaging.UnregisteredError = messaging.UnregisteredError
+        mock_messaging.UnregisteredError = UnregisteredError
 
         send_push_to_user(self.user, "Title", "Body")
 

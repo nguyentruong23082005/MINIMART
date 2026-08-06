@@ -48,11 +48,18 @@ def calculate_shipping(delivery_lat: float, delivery_lng: float) -> dict:
     # Gọi API Goong
     if settings.GOONG_API_KEY:
         try:
+            origins = f"{warehouse_lat},{warehouse_lng}"
+            destinations = f"{delivery_lat},{delivery_lng}"
+            logger.info(
+                "Goong DistanceMatrix request: origins=%s destinations=%s vehicle=bike",
+                origins,
+                destinations,
+            )
             resp = requests.get(
                 "https://rsapi.goong.io/DistanceMatrix",
                 params={
-                    "origins":      f"{warehouse_lat},{warehouse_lng}",
-                    "destinations": f"{delivery_lat},{delivery_lng}",
+                    "origins":      origins,
+                    "destinations": destinations,
                     "vehicle":      "bike",
                     "api_key":      settings.GOONG_API_KEY,
                 },
@@ -61,6 +68,12 @@ def calculate_shipping(delivery_lat: float, delivery_lng: float) -> dict:
             data    = resp.json()
             element = data["rows"][0]["elements"][0]
             if element["status"] == "OK":
+                distance_m = element["distance"]["value"]
+                logger.info(
+                    "Goong DistanceMatrix response: status=OK distance_m=%s distance_km=%.2f",
+                    distance_m,
+                    distance_m / 1000,
+                )
                 distance_km = element["distance"]["value"] / 1000  # meters → km
         except (requests.exceptions.RequestException, ValueError, KeyError, IndexError) as e:
             # Log warning để dễ debug khi Goong API lỗi, tránh nuốt lỗi hoàn toàn

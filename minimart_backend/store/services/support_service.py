@@ -8,6 +8,22 @@ logger = logging.getLogger(__name__)
 
 class SupportService:
     @staticmethod
+    def _build_ws_payload(msg):
+        sender = msg.sender_user
+        sender_name = "Anonymous"
+        if sender:
+            sender_name = sender.first_name or sender.username
+        return {
+            "id": msg.id,
+            "ticket": msg.ticket_id,
+            "sender_name": sender_name,
+            "is_admin_reply": msg.is_admin_reply,
+            "message": msg.message,
+            "is_read": msg.is_read,
+            "created_at": msg.created_at.isoformat(),
+        }
+
+    @staticmethod
     def send_message(ticket, sender_user, is_admin_reply, message_text):
         msg = SupportMessage.objects.create(
             ticket=ticket,
@@ -25,7 +41,12 @@ class SupportService:
             channel_layer = get_channel_layer()
             room_name = f"support_{ticket.user.id}"
             async_to_sync(channel_layer.group_send)(
-                room_name, {"type": "notify_new_msg"}
+                room_name,
+                {
+                    "type": "notify_new_msg",
+                    "message": "reload",
+                    "payload": SupportService._build_ws_payload(msg),
+                }
             )
         except (RuntimeError, ConnectionError):
             # Ghi log lỗi thay vì nuốt lỗi im lặng

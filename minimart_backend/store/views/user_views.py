@@ -1,6 +1,6 @@
-import imghdr
 import os
 import re
+from PIL import Image
 
 from django.db import transaction
 from django.db.models import Count, Prefetch
@@ -250,9 +250,14 @@ class ReviewViewSet(viewsets.ModelViewSet):
         # Validate magic bytes để chống MIME spoofing
         if media_type == 'image':
             file.seek(0)
-            detected = imghdr.what(file)
+            try:
+                img = Image.open(file)
+                img.verify()
+                fmt = (img.format or '').lower()
+            except Exception:
+                fmt = None
             file.seek(0)
-            if detected not in {'jpeg', 'png', 'webp', 'gif'}:
+            if fmt not in {'jpeg', 'png', 'webp', 'gif'}:
                 return Response(
                     {'error_code': 'UNSUPPORTED_TYPE', 'message': 'File ảnh không hợp lệ hoặc bị giả mạo.'},
                     status=400,
@@ -334,7 +339,7 @@ class AddressViewSet(viewsets.ModelViewSet):
                 Address.objects.filter(user=self.request.user).update(is_default=False)
             serializer.save()
 
-    @action(detail=True, methods=['POST'])
+    @action(detail=True, methods=['POST'], url_path='set-default')
     def set_default(self, request, pk=None):
         address = self.get_object()
         with transaction.atomic():
@@ -397,9 +402,14 @@ class MeView(APIView):
 
             # [AUDIT FIX HIGH-06] Validate magic bytes chống MIME spoofing
             file.seek(0)
-            detected = imghdr.what(file)
+            try:
+                img = Image.open(file)
+                img.verify()
+                fmt = (img.format or '').lower()
+            except Exception:
+                fmt = None
             file.seek(0)
-            if detected not in {'jpeg', 'png', 'webp', 'gif'}:
+            if fmt not in {'jpeg', 'png', 'webp', 'gif'}:
                 return Response(
                     {"error": "File ảnh không hợp lệ hoặc bị giả mạo."},
                     status=status.HTTP_400_BAD_REQUEST
