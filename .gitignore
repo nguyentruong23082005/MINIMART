@@ -70,3 +70,11 @@ yarn-error.*
 
 # Git backups
 **/.git_backup/
+
+# Local internship reports & diagrams (DO NOT PUSH)
+BAO_CAO_THUCTAP_BACKEND.md
+Bao_Cao_Thuc_Tap_Backend.docx
+be_daily_workflow.png
+project_implementation_process.png
+minimart_backend/store/management/commands/make_vnpay_ipn_url.py
+
